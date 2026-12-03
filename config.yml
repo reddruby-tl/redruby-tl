@@ -1,0 +1,60 @@
+backend:
+  name: github
+  repo: reddruby-tl/redruby-tl
+  branch: main
+  base_url: https://REPLACE-WITH-YOUR-WORKER-ADDRESS.workers.dev   # set in the OAuth step
+media_folder: public/uploads
+public_folder: /uploads
+collections:
+  - name: novels
+    label: Novels
+    folder: content/novels
+    extension: json
+    format: json
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{status}})"
+    fields:
+      - {label: Title, name: title, widget: string}
+      - {label: Original author, name: author, widget: string}
+      - {label: Translator, name: translator, widget: string, default: redruby}
+      - {label: Status, name: status, widget: select, options: [Ongoing, Completed, Hiatus], default: Ongoing}
+      - {label: Genres, name: genres, widget: list, default: []}
+      - {label: Tags, name: tags, widget: list, required: false}
+      - {label: Synopsis, name: synopsis, widget: text}
+      - {label: Cover image, name: cover, widget: image, required: false}
+      - {label: EPUB file, name: epub, widget: file, required: false}
+      - {label: Featured on homepage, name: featured, widget: boolean, default: false}
+      - {label: Date added, name: added, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
+  - name: chapters
+    label: Chapters
+    folder: content/chapters
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.novel}}-{{fields.number}}"
+    summary: "{{novel}} - Chapter {{number}} {{title}}"
+    fields:
+      - {label: Novel, name: novel, widget: relation, collection: novels, search_fields: [title], value_field: "{{slug}}", display_fields: [title]}
+      - {label: Chapter number, name: number, widget: number, value_type: int, min: 0}
+      - {label: Chapter title (optional), name: title, widget: string, required: false}
+      - {label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
+      - {label: Text, name: body, widget: text}
+  - name: settings
+    label: Site settings
+    files:
+      - name: settings
+        label: Announcements and comments
+        file: content/settings.json
+        format: json
+        fields:
+          - {label: Announcement, name: announcement, widget: text, required: false}
+          - label: Comments (Giscus)
+            name: giscus
+            widget: object
+            required: false
+            fields:
+              - {label: Repo, name: repo, widget: string, required: false}
+              - {label: Repo ID, name: repoId, widget: string, required: false}
+              - {label: Category, name: category, widget: string, required: false}
+              - {label: Category ID, name: categoryId, widget: string, required: false}
