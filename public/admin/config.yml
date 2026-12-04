@@ -1,8 +1,7 @@
 backend:
   name: github
   repo: reddruby-tl/redruby-tl
-  branch: main
-  base_url: https://REPLACE-WITH-YOUR-WORKER-ADDRESS.workers.dev   # set in the OAuth step
+  branch: main   # set in the OAuth step
 media_folder: public/uploads
 public_folder: /uploads
 collections:
