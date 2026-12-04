@@ -102,5 +102,5 @@ $("#th").onclick=()=>{const d=document.documentElement.dataset.theme||(matchMedi
 const st=ls.get("rr_theme",null);if(st)setTheme(st);
 addEventListener("hashchange",route);fetch("data.json").then(r=>r.json()).then(d=>{N=d.novels;SET=d.settings||{};prep();route()}).catch(()=>{app.innerHTML='<div class="wrap"><p>Could not load the library.</p></div>'});
 </script>
-<footer>redruby_tl · fan translations, credited to their authors and translators.</footer>
+<footer>redruby_tl · fan translations, credited to their authors and publishers.</footer>
 </body></html>
