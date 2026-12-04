@@ -23,7 +23,6 @@ collections:
       - {label: Synopsis, name: synopsis, widget: text}
       - {label: Cover image, name: cover, widget: image, required: false}
       - {label: EPUB file, name: epub, widget: file, required: false}
-      - {label: Featured on homepage, name: featured, widget: boolean, default: false}
       - {label: Date added, name: added, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
   - name: chapters
     label: Chapters
@@ -38,7 +37,7 @@ collections:
       - {label: Chapter number, name: number, widget: number, value_type: int, min: 0}
       - {label: Chapter title (optional), name: title, widget: string, required: false}
       - {label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
-      - {label: Text, name: body, widget: text}
+      - {label: Text, name: body, widget: markdown}
   - name: settings
     label: Site settings
     files:
