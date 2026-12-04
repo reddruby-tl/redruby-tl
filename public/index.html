@@ -25,7 +25,7 @@ h2{font-size:28px;margin:36px 0 14px}
 .cv{aspect-ratio:2/3;border-radius:8px;display:flex;align-items:flex-end;padding:12px;font:600 18px/1.1 var(--hd);color:#F4EAE2;border:1px solid var(--ln);box-shadow:0 4px 14px #0003}
 .card small{display:block;color:var(--mu);margin-top:6px}.card b{display:block;margin-top:8px;font-weight:500;line-height:1.3}
 .row{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid var(--ln)}.row .cv{width:96px;flex:none;font-size:13px;padding:8px}
-.row p{margin:6px 0;color:var(--mu);font-size:15px}
+.row p{margin:6px 0;color:var(--mu);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.syn p{margin:0 0 .9em}
 .chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);margin:2px 4px 2px 0;cursor:pointer}
 .chip:hover{border-color:var(--ac);color:var(--ac)}.st{color:var(--gd);font-size:13px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
@@ -69,8 +69,9 @@ const s={"Recently updated":(a,b)=>b.up.localeCompare(a.up),"Recently added":(a,
 app.innerHTML=`<div class="wrap"><h2 style="margin-top:0">Novels</h2><div class="bar"><select id="fs">${["All","Ongoing","Completed","Hiatus"].map(x=>`<option ${x===F.st?"selected":""}>${x}</option>`).join("")}</select><select id="fo">${["Recently updated","Recently added","A–Z"].map(x=>`<option ${x===F.sort?"selected":""}>${x}</option>`).join("")}</select>${F.g?`<span class="chip" id="cg">${F.g} ✕</span>`:""}</div>${l.map(row).join("")||"<p>No novels match.</p>"}</div>`;
 $("#fs").onchange=e=>{F.st=e.target.value;cat()};$("#fo").onchange=e=>{F.sort=e.target.value;cat()};const cg=$("#cg");if(cg)cg.onclick=()=>{F.g="";cat()}}
 const ct=(n,i)=>n.ct[i]||"";
+function para(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").split(/\n\s*\n/).map(x=>`<p>${x.trim().replace(/\n/g,"<br>")}</p>`).join("")}
 function novel(id){const n=N.find(x=>x.id===id);if(!n)return home();const p=ls.get("rr_prog",{})[id];
-app.innerHTML=`<div class="wrap"><div class="nv">${cover(n)}<div><h1>${n.t}</h1><div class="st">${n.st}</div><p>by ${n.au} · translated by ${n.tr}</p><p>${n.syn}</p><div>${chips(n)}</div><p>${n.cn.length} chapters${n.ch?` · latest: Chapter ${n.ch}`:""}</p><a class="btn" href="#read-${id}-${p?p.ch:n.cn[0]||1}">${p?"Continue reading":"Start reading"}</a>${n.epub?`<a class="btn" style="background:var(--cd);color:var(--tx);border:1px solid var(--ln)" href="${n.epub}" download>⬇ EPUB</a>`:""}</div></div>
+app.innerHTML=`<div class="wrap"><div class="nv">${cover(n)}<div><h1>${n.t}</h1><div class="st">${n.st}</div><p>by ${n.au} · translated by ${n.tr}</p><div class="syn">${para(n.syn)}</div><div>${chips(n)}</div><p>${n.cn.length} chapters${n.ch?` · latest: Chapter ${n.ch}`:""}</p><a class="btn" href="#read-${id}-${p?p.ch:n.cn[0]||1}">${p?"Continue reading":"Start reading"}</a>${n.epub?`<a class="btn" style="background:var(--cd);color:var(--tx);border:1px solid var(--ln)" href="${n.epub}" download>⬇ EPUB</a>`:""}</div></div>
 <h2>Chapters</h2><div class="chl">${[...n.cn].reverse().map(i=>`<a href="#read-${id}-${i}"><span>Chapter ${String(i).padStart(2,"0")}${ct(n,i)?" — "+ct(n,i):""}</span></a>`).join("")}</div>
 <h2>Discussion</h2><div id="gc"></div></div>`;giscus("novel-"+id)}
 const TH={dark:["#21171D","#F4EAE2"],cream:["#F4EAE2","#2a1c22"],light:["#ffffff","#1d1d1d"]},FF={Serif:"'Literata',Georgia,serif",Sans:"'Inter',system-ui,sans-serif"};
