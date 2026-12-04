@@ -57,13 +57,12 @@ const card=n=>`<a class="card" href="#novel-${n.id}">${cover(n)}<b>${n.t}</b><sm
 const chips=n=>[...n.g,...n.tags].map(x=>`<span class="chip" data-g="${x}">${x}</span>`).join("");
 const row=n=>`<div class="row"><a href="#novel-${n.id}">${cover(n)}</a><div><a href="#novel-${n.id}"><h3>${n.t}</h3></a><div class="st">${n.st} · Latest: Chapter ${n.ch} · ${n.up}</div><p>${n.syn}</p>${chips(n)}</div></div>`;
 let byUp,byAdd,allG;function prep(){byUp=[...N].sort((a,b)=>b.up.localeCompare(a.up));byAdd=[...N].sort((a,b)=>b.add.localeCompare(a.add));allG=[...new Set(N.flatMap(n=>[...n.g,...n.tags]))].sort()}
-function home(){const p=ls.get("rr_prog",{}),c=Object.keys(p).map(id=>N.find(n=>n.id===id)).filter(Boolean);
+function home(){const p=ls.get("rr_prog",{}),c=Object.keys(p).map(id=>N.find(n=>n.id===id)).filter(Boolean).sort((a,b)=>(p[b.id].t||0)-(p[a.id].t||0)).slice(0,6);
 app.innerHTML=`<div class="wrap"><section class="hero"><h1>redruby_tl</h1><p>A collection of mostly showbiz Korean novel translations and perhaps more. Not all translations are necessarily mine; the translator’s name is always credited.</p></section>
-<h2>Featured</h2><div class="grid">${N.filter(n=>n.feat).map(card).join("")}</div>
+${c.length?`<h2>Recently read</h2><div class="grid">${c.map(n=>`<a class="card" href="#read-${n.id}-${p[n.id].ch}">${cover(n)}<b>${n.t}</b><small>Chapter ${p[n.id].ch}</small></a>`).join("")}</div>`:""}
 <h2>Recently updated</h2>${byUp.filter(n=>n.ch).slice(0,5).map(n=>`<a class="chl" href="#read-${n.id}-${n.ch}"><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)"><span>${n.t} — Chapter ${n.ch}</span><span class="st">${n.up}</span></div></a>`).join("")}
 <h2>Recently added</h2><div class="grid">${byAdd.slice(0,4).map(card).join("")}</div>
 <h2>Browse by genre</h2><div>${allG.map(x=>`<span class="chip" data-g="${x}">${x}</span>`).join("")}</div>
-${c.length?`<h2>Continue reading</h2><div class="grid">${c.map(n=>`<a class="card" href="#read-${n.id}-${p[n.id].ch}">${cover(n)}<b>${n.t}</b><small>Chapter ${p[n.id].ch}</small></a>`).join("")}</div>`:""}
 <h2 id="about">About</h2><div class="about"><b>Disclaimer.</b> These are fan translations shared for reading enjoyment; all rights belong to the original authors and publishers. Please support the official releases. <br><br><b>Credits.</b> Original author and translator are credited on every novel page. <br><br><b>Announcements.</b> ${SET.announcement||"No announcements yet."}</div></div>`}
 function cat(){let l=N.filter(n=>(F.st==="All"||n.st===F.st)&&(!F.g||[...n.g,...n.tags].includes(F.g))&&(!F.q||(n.t+n.au+n.g+n.tags).toLowerCase().includes(F.q.toLowerCase())));
 const s={"Recently updated":(a,b)=>b.up.localeCompare(a.up),"Recently added":(a,b)=>b.add.localeCompare(a.add),"A–Z":(a,b)=>a.t.localeCompare(b.t)}[F.sort];l.sort(s);
@@ -75,11 +74,11 @@ app.innerHTML=`<div class="wrap"><div class="nv">${cover(n)}<div><h1>${n.t}</h1>
 <h2>Chapters</h2><div class="chl">${[...n.cn].reverse().map(i=>`<a href="#read-${id}-${i}"><span>Chapter ${String(i).padStart(2,"0")}${ct(n,i)?" — "+ct(n,i):""}</span></a>`).join("")}</div>
 <h2>Discussion</h2><div id="gc"></div></div>`;giscus("novel-"+id)}
 const TH={dark:["#21171D","#F4EAE2"],cream:["#F4EAE2","#2a1c22"],light:["#ffffff","#1d1d1d"]},FF={Serif:"'Literata',Georgia,serif",Sans:"'Inter',system-ui,sans-serif"};
-function md(s){const e=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");return e(s).split(/\n\s*\n/).map(p=>{p=p.trim();return p==="---"?"<hr>":`<p>${p.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>")}</p>`}).join("")}
+function md(s){const e=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");const inl=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/(^|\W)_(.+?)_(?=\W|$)/g,"$1<i>$2</i>").replace(/~~(.+?)~~/g,"<s>$1</s>").replace(/\[(.+?)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="text-decoration:underline">$1</a>');return e(s).split(/\n\s*\n/).map(p=>{p=p.trim();if(/^(-{3,}|\*{3,}|(\* ){2}\*)$/.test(p))return"<hr>";const h=p.match(/^(#{1,3}) (.+)$/);if(h)return`<h3>${inl(h[2])}</h3>`;return`<p>${inl(p).replace(/\n/g,"<br>")}</p>`}).join("")}
 function giscus(term){const c=$("#gc"),g=SET.giscus;if(!c)return;if(!g||!g.repoId){c.className="box";c.textContent="Comments are not switched on yet.";return}const s=document.createElement("script");s.src="https://giscus.app/client.js";Object.entries({"data-repo":g.repo,"data-repo-id":g.repoId,"data-category":g.category,"data-category-id":g.categoryId,"data-mapping":"specific","data-term":term,"data-strict":"0","data-reactions-enabled":"1","data-theme":"preferred_color_scheme","data-lang":"en"}).forEach(([k,v])=>s.setAttribute(k,v));s.crossOrigin="anonymous";s.async=true;c.appendChild(s)}
 function read(id,i){const n=N.find(x=>x.id===id);if(!n)return home();ready=0;i=+i;if(!n.cn.includes(i))return novel(id);const ix=n.cn.indexOf(i),pv=n.cn[ix-1],nx=n.cn[ix+1];
 const S=Object.assign({lay:"narrow",fs:19,ff:"Serif",lh:1.8,th:"dark"},ls.get("rr_set",{}));
-const pr=ls.get("rr_prog",{});pr[id]={ch:i,pos:pr[id]&&pr[id].ch===i?pr[id].pos:0};ls.set("rr_prog",pr);
+const pr=ls.get("rr_prog",{});pr[id]={ch:i,t:Date.now(),pos:pr[id]&&pr[id].ch===i?pr[id].pos:0};ls.set("rr_prog",pr);
 app.innerHTML=`<div id="rd"><div class="ctl"><a href="#novel-${id}">← ${n.t}</a><select id="cs">${n.cn.map(k=>`<option value="${k}" ${k===i?"selected":""}>Chapter ${k}</option>`).join("")}</select><button id="lay">Layout</button><button id="fm">A−</button><button id="fp">A+</button><button id="ff">Font</button><button id="lhm">Spacing</button><button id="tt">Theme: ${S.th}</button></div>
 <div class="rin"><div class="st">Chapter ${String(i).padStart(2,"0")}</div><h2>${ct(n,i)||n.t}</h2><br><div id="tx">Loading…</div>
 <div class="bar" style="justify-content:space-between;margin-top:30px"><a class="btn" ${pv?`href="#read-${id}-${pv}"`:'style="opacity:.3"'}>← Previous</a><a class="btn" ${nx?`href="#read-${id}-${nx}"`:'style="opacity:.3"'}>Next →</a></div>
@@ -102,5 +101,5 @@ $("#th").onclick=()=>{const d=document.documentElement.dataset.theme||(matchMedi
 const st=ls.get("rr_theme",null);if(st)setTheme(st);
 addEventListener("hashchange",route);fetch("data.json").then(r=>r.json()).then(d=>{N=d.novels;SET=d.settings||{};prep();route()}).catch(()=>{app.innerHTML='<div class="wrap"><p>Could not load the library.</p></div>'});
 </script>
-<footer>redruby_tl · fan translations, credited to their authors and publishers.</footer>
+<footer>redruby_tl · fan translations, credited to their authors and translators.</footer>
 </body></html>
